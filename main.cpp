@@ -53,12 +53,27 @@ bool nhapSoNguyen(int &n) {
     return true;
 }
 
+// Doc mot dong khong rong, bo khoang trang o hai dau
+string nhapDong(const string& nhac) {
+    string s;
+    while (true) {
+        cout << nhac;
+        if (!getline(cin, s)) exit(0);
+
+        size_t dau = s.find_first_not_of(" \t\r");
+        if (dau != string::npos) {
+            size_t cuoi = s.find_last_not_of(" \t\r");
+            return s.substr(dau, cuoi - dau + 1);
+        }
+        cout << "Khong duoc de trong!\n";
+    }
+}
+
 // Them giang vien
 void themGiangVien() {
     string ma, ten;
 
-    cout << "Nhap ma giang vien: ";
-    cin >> ma;
+    ma = nhapDong("Nhap ma giang vien: ");
 
     // Kiem tra trung ma giang vien
     for (int i = 0; i < danhSachGV.size(); i++) {
@@ -68,9 +83,7 @@ void themGiangVien() {
         }
     }
 
-    cout << "Nhap ho ten giang vien: ";
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    getline(cin, ten);
+    ten = nhapDong("Nhap ho ten giang vien: ");
 
     GiangVien gv(ma, ten);
     danhSachGV.push_back(gv);
@@ -97,9 +110,7 @@ void hienThiDanhSachGV() {
 void timGiangVien() {
     string ma;
 
-    cout << "Nhap ma giang vien can tim: ";
-    cin >> ws;
-    getline(cin, ma);
+    ma = nhapDong("Nhap ma giang vien can tim: ");
 
     for (int i = 0; i < danhSachGV.size(); i++) {
         if (danhSachGV[i].getMaGV() == ma) {
@@ -116,12 +127,20 @@ void timGiangVien() {
 void xoaGiangVien() {
     string ma;
 
-    cout << "Nhap ma giang vien can xoa: ";
-    cin >> ws;
-    getline(cin, ma);
+    ma = nhapDong("Nhap ma giang vien can xoa: ");
 
     for (int i = 0; i < danhSachGV.size(); i++) {
         if (danhSachGV[i].getMaGV() == ma) {
+            // Khong cho xoa giang vien dang phu trach lop
+            for (int j = 0; j < (int)danhSachLopHocPhan.size(); j++) {
+                LopHocPhan* lop = danhSachLopHocPhan[j];
+                if (lop->getGiangVien().getMaGV() == ma) {
+                    cout << "Khong the xoa: giang vien dang phu trach lop "
+                         << lop->getMaLop() << "!\n";
+                    return;
+                }
+            }
+
             danhSachGV.erase(danhSachGV.begin() + i);
             cout << "Xoa giang vien thanh cong!\n";
             return;
@@ -148,9 +167,7 @@ void themLopHocPhan() {
 
     cout << "\n===== THEM LOP HOC PHAN =====\n";
 
-    cout << "Nhap ma lop: ";
-    cin >> ws;
-    getline(cin, ma);
+    ma = nhapDong("Nhap ma lop: ");
 
     // Kiem tra trung ma lop hoc phan
     for (int i = 0; i < danhSachLopHocPhan.size(); i++) {
@@ -160,8 +177,7 @@ void themLopHocPhan() {
         }
     }
 
-    cout << "Nhap ten hoc phan: ";
-    getline(cin, ten);
+    ten = nhapDong("Nhap ten hoc phan: ");
 
     cout << "Nhap si so: ";
     if (!nhapSoNguyen(siSo)) return;
@@ -379,8 +395,7 @@ void hienThiThoiKhoaBieuTheoGiangVien() {
 
     string maGV;
 
-    cout << "Nhap ma giang vien: ";
-    cin >> maGV;
+    maGV = nhapDong("Nhap ma giang vien: ");
 
     inThoiKhoaBieuTheoGiangVien(danhSachLopHocPhan, maGV);
 }
@@ -394,11 +409,20 @@ void hienThiThoiKhoaBieuTheoPhong() {
 
     string maPhong;
 
-    cout << "Nhap ma phong can xem: ";
-    cin >> ws;
-    getline(cin, maPhong);
+    maPhong = nhapDong("Nhap ma phong can xem: ");
 
     quanLy.inLichTheoPhong(danhSachLopHocPhan, maPhong);
+}
+
+// Xem thoi khoa bieu theo ngay
+void hienThiThoiKhoaBieuTheoNgay() {
+    if (danhSachLopHocPhan.empty()) {
+        cout << "Chua co lop hoc phan!\n";
+        return;
+    }
+
+    string ngay = nhapDong("Nhap ngay can xem (VD: Thu 2): ");
+    quanLy.inLichTheoNgay(danhSachLopHocPhan, ngay);
 }
 
 // Menu thoi khoa bieu
@@ -411,6 +435,7 @@ void menuThoiKhoaBieu() {
         cout << "2. Xem theo phong hoc\n";
         cout << "3. Kiem tra trung lich giang vien\n";
         cout << "4. Kiem tra tat ca xung dot\n";
+        cout << "5. Xem theo ngay\n";
         cout << "0. Quay lai\n";
         cout << "Nhap lua chon: ";
 
@@ -433,6 +458,10 @@ void menuThoiKhoaBieu() {
                 quanLy.kiemTraTatCaXungDot(danhSachLopHocPhan);
                 break;
 
+            case 5:
+                hienThiThoiKhoaBieuTheoNgay();
+                break;
+
             case 0:
                 break;
 
@@ -450,8 +479,6 @@ void taoLopHocPhanMau() {
     }
 
     taoDuLieuLopHocPhanMau(danhSachGV, danhSachLopHocPhan);
-
-    cout << "Da tao du lieu lop hoc phan mau!\n";
 }
 
 // Menu lop hoc phan
@@ -538,9 +565,7 @@ void themPhongHoc() {
     int sucChua = 0, loai;
 
     cout << "\n===== THEM PHONG HOC =====\n";
-    cout << "Nhap ma phong: ";
-    cin >> ws;
-    getline(cin, ma);
+    ma = nhapDong("Nhap ma phong: ");
 
     // Kiem tra trung ma phong
     for (int i = 0; i < cacPhongDaCapPhat.size(); i++) {

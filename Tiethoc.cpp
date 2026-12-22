@@ -1,11 +1,16 @@
 #include "TietHoc.h"
 #include <limits>
 #include <cctype>
+#include <cstdlib>
+#include <sstream>
+// Bo khoang trang va doi ve chu thuong de so sanh ngay hoc
 string chuyenChuThuong(string s) {
-    for (int i = 0; i < s.length(); i++) {
-        s[i] = tolower(s[i]);
+    string kq;
+    for (int i = 0; i < (int)s.length(); i++) {
+        unsigned char c = s[i];
+        if (!isspace(c)) kq += (char)tolower(c);
     }
-    return s;
+    return kq;
 }
 
 TietHoc::TietHoc(string ngay, int batDau, int ketThuc) {
@@ -57,36 +62,30 @@ bool TietHoc::trungTiet(const TietHoc& other) const {
     return !(tietKetThuc < other.tietBatDau ||
              other.tietKetThuc < tietBatDau);
 }
+// Doc mot dong khong rong
+static string docDong(const string& nhac) {
+    string s;
+    while (true) {
+        cout << nhac;
+        if (!getline(cin, s)) exit(0);
+        if (s.find_first_not_of(" \t\r") != string::npos) return s;
+        cout << "Khong duoc de trong!\n";
+    }
+}
+
 void TietHoc::nhap() {
-    cout << "Nhap ngay hoc (VD: Thu 2): ";
-    cin >> ws;
-    getline(cin, ngayHoc);
+    ngayHoc = docDong("Nhap ngay hoc (VD: Thu 2): ");
 
     while (true) {
-        cout << "Nhap tiet bat dau: ";
+        stringstream a(docDong("Nhap tiet bat dau: "));
+        stringstream b(docDong("Nhap tiet ket thuc: "));
+        string du;
 
-        if (!(cin >> tietBatDau)) {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Nhap so nguyen!\n";
-            continue;
+        if (a >> tietBatDau && !(a >> du) && b >> tietKetThuc && !(b >> du) &&
+            tietBatDau >= 1 && tietKetThuc >= tietBatDau) {
+            break;
         }
-
-        cout << "Nhap tiet ket thuc: ";
-
-        if (!(cin >> tietKetThuc)) {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Nhap so nguyen!\n";
-            continue;
-        }
-
-        if (tietBatDau < 1 || tietKetThuc < tietBatDau) {
-            cout << "Tiet hoc khong hop le! Nhap lai.\n";
-            continue;
-        }
-
-        break;
+        cout << "Tiet hoc khong hop le! Nhap lai.\n";
     }
 }
 

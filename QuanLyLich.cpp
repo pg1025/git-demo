@@ -73,7 +73,7 @@ void QuanLyLich::inLichTheoPhong(const vector<LopHocPhan*>& dsLop, const string&
 void QuanLyLich::inLichTheoNgay(const vector<LopHocPhan*>& dsLop, const string& ngay) const {
     bool co = false;
     for (int i = 0; i < (int)dsLop.size(); i++) {
-        if (dsLop[i] != NULL && dsLop[i]->getTietHoc().getNgayHoc() == ngay) {
+        if (dsLop[i] != NULL && chuyenChuThuong(dsLop[i]->getTietHoc().getNgayHoc()) == chuyenChuThuong(ngay)) {
             inMotLop(dsLop[i]);
             co = true;
         }

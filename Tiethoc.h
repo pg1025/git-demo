@@ -4,6 +4,9 @@
 #include <string>
 using namespace std;
 
+// Chuan hoa chuoi ngay hoc
+string chuyenChuThuong(string s);
+
 class TietHoc {
 private:
     string ngayHoc;
